@@ -5,7 +5,6 @@ from tensorflow.keras.layers import Embedding, LSTM, Dense, Dropout
 from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 import re
 
-# Basic training configuration
 TEXT_FILE = "shakespeare.txt"
 SEQ_LENGTH = 40
 BATCH_SIZE = 64
@@ -13,9 +12,6 @@ EPOCHS = 25
 MODEL_PATH = "text_generator_lstm.h5"
 
 
-# -------------------------
-# Load and clean the data
-# -------------------------
 print("Reading text file...")
 
 with open(TEXT_FILE, "r", encoding="utf-8") as file:
@@ -26,10 +22,6 @@ text = re.sub(r"[^a-z0-9\s\.\,\!\?\;\:\'\"]+", "", text)
 
 print(f"Characters loaded: {len(text)}")
 
-
-# -------------------------
-# Character-level encoding
-# -------------------------
 chars = sorted(set(text))
 vocab_size = len(chars)
 
@@ -41,9 +33,7 @@ idx_to_char = {i: c for c, i in char_to_idx.items()}
 encoded_text = np.array([char_to_idx[c] for c in text])
 
 
-# -------------------------
-# Build input-output pairs
-# -------------------------
+
 X, y = [], []
 
 for i in range(len(encoded_text) - SEQ_LENGTH):
@@ -56,17 +46,12 @@ y = tf.keras.utils.to_categorical(y, num_classes=vocab_size)
 print(f"Total sequences created: {X.shape[0]}")
 
 
-# -------------------------
-# Train / validation split
-# -------------------------
 split_point = int(0.8 * len(X))
 X_train, X_val = X[:split_point], X[split_point:]
 y_train, y_val = y[:split_point], y[split_point:]
 
 
-# -------------------------
-# Model definition
-# -------------------------
+
 model = Sequential()
 model.add(Embedding(vocab_size, 128, input_length=SEQ_LENGTH))
 model.add(LSTM(256))
@@ -82,9 +67,7 @@ model.compile(
 model.summary()
 
 
-# -------------------------
-# Training
-# -------------------------
+
 callbacks = [
     EarlyStopping(monitor="val_loss", patience=3),
     ModelCheckpoint(MODEL_PATH, save_best_only=True)
@@ -102,9 +85,7 @@ model.fit(
 )
 
 
-# -------------------------
-# Text generation logic
-# -------------------------
+
 def generate_text(model, seed_text, length=300, temperature=1.0):
     generated_text = seed_text.lower()
 
@@ -129,9 +110,6 @@ def generate_text(model, seed_text, length=300, temperature=1.0):
     return generated_text
 
 
-# -------------------------
-# Sample generations
-# -------------------------
 print("\n--- SAMPLE OUTPUT 1 ---\n")
 print(generate_text(model, "to be or not to be", temperature=0.8))
 
