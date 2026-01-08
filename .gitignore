@@ -1,0 +1,15 @@
+# Trained models
+*.h5
+
+# Datasets
+*.txt
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+
+# VS Code
+.vscode/
